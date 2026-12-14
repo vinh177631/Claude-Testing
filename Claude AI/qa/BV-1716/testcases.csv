@@ -1,0 +1,151 @@
+﻿"ID","Module","Title","Precondition / Data","Steps","Expected result","Actual result","Priority","Type","Status","Note"
+"TC01","Lot Control & Validation","Kho Control=True: lệnh khác WH thiếu lot bị chặn","[Cần config] Kho HN Control=True. SKU test có tồn ở WH-MAIN. Ghi tồn lot + tồn location trước.","1. Tạo internal transfer WH-MAIN → WH-DAMAGE cho SKU test
+2. Không nhập/không chọn lot
+3. Bấm hoàn thành","Hệ thống không cho hoàn thành, báo bắt buộc nhập lot-expiry. Tồn lot và tồn location không đổi.","","High","Functional","Not run","BR-3.1. Cần confirm: Q5"
+"TC02","Lot Control & Validation","Cùng WH (đổi location) không bắt buộc lot","SKU test có tồn ở WH-MAIN location A. Ghi tồn lot + tồn location trước.","1. Tạo transfer WH-MAIN (location A) → WH-MAIN (location B), không nhập lot
+2. Hoàn thành
+3. Mở tab Lot-Date WH và tồn location của SKU","Hoàn thành được. Tổng tồn lot WH-MAIN giữ nguyên (=). Location A giảm, location B tăng đúng số lượng. Tồn location = tồn lot.","","High","Functional","Not run","AC-ST-01, BR-3.1"
+"TC03","Lot Control & Validation","Form lệnh khác WH hỗ trợ nhập lot: scan QR tự fill, nhập tay","SKU test có tem QR lot.","1. Tạo lệnh khác WH (vd WH-MAIN → WH-NEAR-EXPIRE)
+2. Scan QR sản phẩm
+3. Ở dòng khác, nhập tay lot + HSD","B2: lot + HSD tự fill đúng theo QR. B3: nhập tay được, lot hợp lệ được chấp nhận.","","Medium","Functional","Not run","BR-3.1. Retest bug 04/12 lot chưa tự fill sau quét QR"
+"TC04","Lot Control & Validation","Kho Control=False: không nhập lot vẫn hoàn thành","[Cần config] Một kho Control=False (tìm trên stg). Ghi tồn trước.","1. Tạo lệnh khác WH vào/ra kho Control=False, không nhập lot
+2. Hoàn thành","Hoàn thành được, không bắt nhập lot. Tồn số lượng đúng.","","Medium","Functional","Not run","BR-3.2. Cần confirm: Q5"
+"TC05","Lot Control & Validation","Kho Control=False: có nhập lot sai thì vẫn validate","[Cần config] Kho Control=False.","1. Tạo lệnh như TC04
+2. Nhập lot không có trong Lot Master
+3. Hoàn thành","Hệ thống validate lot như kho Control=True (Warning hoặc Reject theo Validation Mode).","","Medium","Functional","Not run","BR-3.2. Cần confirm: Q13"
+"TC06","Lot Control & Validation","Lot không có trong Lot Master, mode Warning: vẫn ghi + Exception","[Cần config] Validation Mode = Warning. Lot X chưa có trong Lot Master.","1. Tạo lệnh đưa hàng vào kho có quản lý lot, nhập lot X
+2. Hoàn thành
+3. Xem màn Exception","Lệnh hoàn thành, tồn lot X được ghi. Có 1 Exception cho lot X.","","High","Functional","Not run","AC-X-01. Cần confirm: Q6"
+"TC07","Lot Control & Validation","Lot không có trong Lot Master, mode Reject: không ghi + Exception","[Cần config] Validation Mode = Reject. Lot X chưa có trong Lot Master.","1. Tạo lệnh như TC06
+2. Hoàn thành
+3. Xem màn Exception","Lệnh bị từ chối, tồn lot không đổi. Có 1 Exception cho lot X.","","High","Functional","Not run","AC-X-01. Cần confirm: Q6"
+"TC08","Lot Control & Validation","Lot đúng nhưng HSD nhập khác Lot Master","Lot L1 có trong Lot Master với HSD D1.","1. Tạo lệnh khác WH, nhập lot L1 với HSD D2 ≠ D1
+2. Hoàn thành","Hệ thống báo lệch HSD / không chấp nhận cặp lot-HSD sai.","","Low","Functional","Not run","[Ad-hoc] Cần confirm BA: Q16"
+"TC09","Lot Control & Validation","Số lượng theo lot vượt tồn lot nguồn","Lot L1 ở WH-MAIN còn 2.","1. Tạo lệnh WH-MAIN → WH-DAMAGE, lot L1, số lượng 5
+2. Hoàn thành","Hệ thống chặn vì vượt tồn lot L1. Tồn không đổi, không có tồn lot âm.","","Low","Functional","Not run","[Ad-hoc] Cần confirm BA: Q17"
+"TC10","Inbound","VENDOR → WH-INBOUND tạo lot mới, tồn lot IB tăng","[Cần PO] PO test với lot mới chưa có trong Lot Master.","1. Nhận hàng PO, dán QR, scan
+2. Hoàn thành IB
+3. Kiểm Lot Master và tab Lot-Date WH-INBOUND","Lot mới được tạo trong Lot Master. Tồn lot WH-INBOUND (+) đúng số lượng IB. Internal transfer VENDOR → WH-INBOUND có lot.","","High","Functional","Not run","AC-IN-01"
+"TC11","Inbound","Lot đã có trong Lot Master: không tạo trùng","[Cần PO] Lot L1 đã có trong Lot Master.","1. IB thêm hàng lot L1
+2. Kiểm Lot Master","Không sinh bản ghi lot trùng. Tồn lot L1 ở WH-INBOUND cộng dồn.","","Medium","Functional","Not run","AC-IN-01"
+"TC12","Inbound","PUT IB → MAIN: không scan từng item, lot kế thừa","Hàng đã IB ở TC10. Làm cho cả internal seller và external seller.","1. Tạo/hoàn thành phiếu PUT WH-INBOUND → WH-MAIN, không scan từng item
+2. Kiểm tồn lot IB, MAIN và tồn location MAIN","Không yêu cầu scan từng item. Lot trên lệnh = lot lúc IB. Tồn lot IB (−), MAIN (+), tồn location MAIN (+) đúng số lượng.","","High","Functional","Not run","AC-IN-02"
+"TC13","Inbound","PUT thiếu số lượng: ghi nhận thiếu + đẩy Cycle Count","Phiếu PUT có SKU số lượng 10.","1. PUT thực tế 8, hoàn thành phiếu
+2. Kiểm tồn và danh sách ưu tiên Cycle Count","Hoàn thành không cần scan từng item. Phần thiếu 2 được ghi nhận. SKU xuất hiện trong danh sách ưu tiên Cycle Count.","","High","Functional","Not run","AC-IN-05. Cần confirm: Q10"
+"TC14","Inbound","IB → IB-WRONG trả NCC: trừ đúng lot IB","[Cần PO] Hàng ở WH-INBOUND. Luồng: tạo PO, IB, QC báo lỗi, tạo yêu cầu trả hàng.","1. Tạo yêu cầu trả hàng có scan
+2. Kiểm internal transfer và tồn lot","Lệnh WH-INBOUND → WH-INBOUND-WRONG có lot. Tồn lot IB (−) đúng lot đã nhập. Lot được validate theo Lot Master.","","High","Functional","Not run","AC-IN-03. Retest issue Sai tồn Lot date (sheet dòng 5)"
+"TC15","Inbound","IB → DAMAGE: tồn lot IB giảm","Hàng ở WH-INBOUND.","1. Return scan báo hư tại IB
+2. Kiểm tồn lot","Lệnh WH-INBOUND → WH-DAMAGE có lot. Tồn lot IB (−), DAMAGE (+).","","High","Functional","Not run","AC-IN-04"
+"TC16","Inbound","Modal hoàn thành QC IB không duplicate dòng SKU","PO có 2 SKU.","1. Hoàn thành QC IB
+2. Xem modal","Mỗi SKU chỉ hiện 1 dòng.","","Medium","UI","Not run","Retest bug 04/12 (fixed 08/12)"
+"TC17","Storage","MAIN → INBOUND trả hàng lỗi sau PUT","Hàng đã PUT vào WH-MAIN.","1. Tạo lệnh WH-MAIN → WH-INBOUND
+2. Kiểm tồn lot","Tồn lot MAIN (−) đúng lot. Tồn lot IB (+) tương ứng.","","High","Functional","Not run","AC-ST-02. Cần confirm: Q15 (IB tăng)"
+"TC18","Storage","PUT hàng dư QC (QC → MAIN) không scan từng item","Đơn có hàng dư tại QC.","1. Tạo PUT hàng dư WH-QC → WH-MAIN
+2. Hoàn thành, kiểm tồn","Không yêu cầu scan từng item. Lot theo dữ liệu nhập. Tổng tồn lot ở mức WH không lệch.","","High","Functional","Not run","AC-X-02"
+"TC19","Outbound","PICK MAIN → QC: không scan lot, tồn lot Main giữ nguyên","[Cần đặt đơn] SO test. Ghi tồn lot MAIN trước.","1. Picker pick xong
+2. Kiểm tồn lot MAIN","Không yêu cầu scan lot khi pick. Tổng tồn lot-date MAIN giữ nguyên (=); số đã pick hiện ở Lot chờ chốt tại QC; Tồn MAIN = Tồn lot-date − Tồn lot chờ chốt tại QC.","11/12 HN, SOHN1594916 (đơn app 1594916), PICK 1057416 / sub-pick 810408, kệ FHXT1, rổ DCTRO002, MEDX.AQQQ72AX x1. App kho pick bằng quét QR SKU (QR có lot A 01/12/2030 nhưng không chốt lot). Trước: L1 274 / chờ chốt 0 / L2 274, lot A2030 86. Sau pick: L1 273 / chờ chốt 1 / L2 274 (=), lot A2030 86 (=). Đối chiếu 273 + 1 − 274 = 0.","High","Functional","Pass","AC-OUT-01"
+"TC20","Outbound","QC hoàn thành: trừ lot Main đúng lot scan, ghi vào PICK","SO ở TC19.","1. QC scan từng sản phẩm (lot L1)
+2. Hoàn thành QC → PACK
+3. Kiểm tồn lot MAIN và lệnh PICK / PICK_LOT_SYNC","Tồn lot L1 ở MAIN (−) đúng số lượng scan. Lot L1 ghi vào lệnh PICK.","11/12 HN, SOHN1594916, trạm QC-03, quét QR lot A 01/12/2030 (paste giả lập bằng JS do Claude không dùng được clipboard; user đồng ý). Sinh PICK_LOT_SYNC-889166 WH-MAIN → WH-QC: lot A 01/12/2030, 1. QC-889167 WH-QC → WH-PACK: lot A 01/12/2030, 1. Sau QC: MAIN L1 273 / chờ chốt 0 / L2 273, lot A2030 86 → 85 (−1), B 89 và A2031 99 giữ nguyên. Location: FHXT1 273, WH-QC 0, WH-PACK 1. Lot WH-PACK: A 01/12/2030 = 1. Phiếu PICK chuyển Chờ đóng gói.","High","Functional","Pass","AC-OUT-02"
+"TC21","Outbound","QC scan lot không có tồn ở Main","SO test. Lot L9 không có tồn ở WH-MAIN.","1. QC scan sản phẩm lot L9
+2. Hoàn thành","Hệ thống cảnh báo / chặn theo Validation Mode. Không trừ tồn lot âm.","","Medium","Functional","Not run","AC-X-01. Cần confirm: Q6"
+"TC22","Outbound","PACK → DELIVERY → CUSTOMER kế thừa lot từ QC","SO ở TC20.","1. Hoàn thành Pack, bàn giao vận chuyển
+2. Mở 2 internal transfer PACK→DELIVERY, DELIVERY→CUSTOMER","Cả 2 lệnh có lot = lot QC đã scan.","","High","Functional","Not run","AC-OUT-03, AC-X-04"
+"TC23","Outbound","SO 1 SKU nhiều lot: trừ đúng từng lot","[Cần đặt đơn] SKU có tồn lot L1 và L2 ở MAIN.","1. QC scan 1 cái lot L1, 1 cái lot L2
+2. Hoàn thành QC","Lệnh có 2 dòng lot. L1 (−1), L2 (−1).","","Medium","Functional","Not run","AC-OUT-02"
+"TC24","Outbound","SO out khỏi WH-DELIVERY khi logistic callback","SO đã giao.","1. Logistic cập nhật đã giao
+2. Kiểm tồn WH-DELIVERY và lệnh DELIVERY → CUSTOMER","Hàng ra khỏi WH-DELIVERY, lệnh hoàn thành có lot.","","Medium","Functional","Not run","Retest bug 04/12 (SO/RO chưa out kho Deli)"
+"TC25","Cancel","Hủy tại QC: tồn lot giữ nguyên","[Cần đặt đơn] SO đã pick, chưa QC xong.","1. Hủy đơn tại QC, Return scan
+2. Kiểm lệnh QC → MAIN và tồn lot","Tồn lot MAIN giữ nguyên (=) vì chưa QC chốt. Tồn location về lại MAIN.","","High","Functional","Not run","AC-CX-01. Cần confirm: Q3"
+"TC26","Cancel","Hủy tại Pack: tồn lot Main tăng","[Cần đặt đơn] SO đã QC xong.","1. Hủy tại Pack, Return scan, PUT về MAIN
+2. Kiểm tồn","Lệnh PACK → MAIN có lot. Tồn lot MAIN (+) đúng lot đã QC.","","High","Functional","Not run","AC-CX-02"
+"TC27","Cancel","Hủy tại Delivery: tồn lot Main tăng","[Cần đặt đơn] SO đã ở WH-DELIVERY.","1. Hủy tại Delivery, Return scan
+2. Kiểm tồn","Lệnh DELIVERY → MAIN có lot. Tồn lot MAIN (+).","","High","Functional","Not run","AC-CX-03. Cần confirm: Q12"
+"TC28","Damage / Near-expire","MAIN → DAMAGE: tồn lot Main giảm","SKU có tồn lot L1 ở MAIN.","1. Tạo phiếu báo hư hỏng tại Inventory, Return scan
+2. Kiểm tồn","Lệnh MAIN → DAMAGE có lot L1. MAIN (−), DAMAGE (+).","","High","Functional","Not run","AC-DMG-01"
+"TC29","Damage / Near-expire","QC → DAMAGE: hàng hư tại QC","[Cần đặt đơn] SO đang QC.","1. QC báo lỗi hư hỏng, Return scan
+2. Kiểm lệnh và tồn","Lệnh QC → DAMAGE có lot scan. Tồn lot giảm ở kho đang giữ lot (giả định MAIN, xem Q3). DAMAGE (+).","","High","Functional","Not run","AC-DMG-01. Sheet dòng 19 đang Skip. Cần confirm: Q3"
+"TC30","Damage / Near-expire","MAIN → NEAR-EXPIRE: phải chọn lot","SKU có lot cận date ở MAIN.","1. Tạo lệnh MAIN → NEAR-EXPIRE
+2. Thử hoàn thành khi chưa chọn lot, rồi chọn lot","Chưa chọn lot thì không hoàn thành được. Chọn lot xong: MAIN (−), NEAR-EXPIRE (+).","","High","Functional","Not run","AC-DMG-02"
+"TC31","Damage / Near-expire","QC → NEAR-EXPIRE","[Cần đặt đơn] SO đang QC, hàng cận date.","1. QC báo hết date, Return scan
+2. Kiểm tồn","Lệnh có lot. Tồn lot giảm ở kho đang giữ lot, NEAR-EXPIRE (+).","","High","Functional","Not run","AC-DMG-02. Cần confirm: Q3"
+"TC32","Damage / Near-expire","MAIN → MAIN-WRONG trả Seller","SKU seller có tồn ở MAIN.","1. Tạo lệnh, Pick scan
+2. Kiểm tồn","Lệnh có lot. MAIN (−), MAIN-WRONG (+) theo lot.","","High","Functional","Not run","AC-DMG-03"
+"TC33","Damage / Near-expire","DAMAGE → INBOUND đổi trả NCC MEDX","Hàng MEDX ở WH-DAMAGE.","1. Return scan chuyển về INBOUND
+2. Kiểm tồn","Lệnh có lot. DAMAGE (−), INBOUND (+).","","High","Functional","Not run","AC-DMG-04"
+"TC34","Damage / Near-expire","DAMAGE → DEMOLISHED: lệnh có lot","Hàng ở WH-DAMAGE.","1. Scan tạo lệnh DAMAGE → DEMOLISHED
+2. Kiểm lệnh và tồn","Lệnh có lot. DAMAGE (−), DEMOLISHED (+) đúng lot.","","High","Functional","Not run","AC-DMG-05. Cần confirm: Q1"
+"TC35","Damage / Near-expire","DAMAGE → LIQUIDATE: lệnh có lot","Hàng ở WH-DAMAGE.","1. Scan tạo lệnh DAMAGE → LIQUIDATE
+2. Kiểm lệnh và tồn","Lệnh có lot. DAMAGE (−), LIQUIDATE (+).","","High","Functional","Not run","AC-DMG-05. Cần confirm: Q1"
+"TC36","Damage / Near-expire","DAMAGE → MAIN-WRONG: lệnh có lot","Hàng seller ở WH-DAMAGE.","1. Scan tạo lệnh DAMAGE → MAIN-WRONG
+2. Kiểm lệnh và tồn","Lệnh có lot. DAMAGE (−), MAIN-WRONG (+).","","High","Functional","Not run","AC-DMG-05. Cần confirm: Q1"
+"TC37","Damage / Near-expire","DAMAGE → COMPENSATION-EMP: lệnh có lot","Hàng ở WH-DAMAGE.","1. Scan tạo lệnh DAMAGE → COMPENSATION-EMP
+2. Kiểm lệnh và tồn","Lệnh có lot. DAMAGE (−), COMPENSATION-EMP (+).","","High","Functional","Not run","AC-DMG-05. Cần confirm: Q1"
+"TC38","Damage / Near-expire","Phiếu Damage kế thừa lot từ phiếu Return","Phiếu Return đã có lot L1.","1. Từ Return tạo phiếu Damage
+2. Xem lot trên phiếu và lệnh","Phiếu Damage và lệnh transfer có lot L1 không cần nhập lại.","","High","Functional","Not run","AC-X-04. Retest bug 08/12"
+"TC39","Damage / Near-expire","LIQUIDATE → DEMOLISHED chuyển tồn lot","Hàng lot L1 ở WH-LIQUIDATE.","1. Tạo lệnh LIQUIDATE → DEMOLISHED
+2. Kiểm tồn","Vd LIQUIDATE có 5, chuyển 2: tồn lot L1 LIQUIDATE 5 → 3, DEMOLISHED +2. Lệnh báo thành công mà tồn lot không đổi là Fail.","[2026-12-11] Fail: INTERNAL-889151 (MEDX.AQQQ72AX, lot A 01/12/2030) LIQUIDATE → DEMOLISHED 2 cái, Hoàn thành (Force = true). L2 lot A: LIQUIDATE vẫn 5 (L1 3), DEMOLISHED lot A = 0 (Inactive). Lệnh không trừ nguồn và cũng không cộng đích. Không phải do Force: 889153 cũng Force mà chuyển lot đúng (TC40). Tổng L1 285, tổng L2 286.","High","Functional","Fail","AC-X-04. Bug mở 10/12 (IT 889151, MEDX.AQQQ72AX). Sheet dòng 45. Issue #8, chưa log Jira"
+"TC40","Damage / Near-expire","NEAR-EXPIRE → DEMOLISHED kế thừa lot","Hàng lot L1 ở NEAR-EXPIRE.","1. Tạo lệnh NEAR-EXPIRE → DEMOLISHED
+2. Kiểm tồn","Lệnh có lot L1. NEAR-EXPIRE (−), DEMOLISHED (+).","[2026-12-11] Pass: INTERNAL-889153 (MEDX.AQQQ72AX) NEAR-EXPIRE → DEMOLISHED 2 cái lot B (07/05/2027), Force hoàn thành = true. Chuỗi lot B: 889152 MAIN → NEAR-EXPIRE +5, 889153 −2 → NEAR-EXPIRE L2 lot B = 3 (khớp L1 3). DEMOLISHED nhận lot B +2. Kết luận: Force hoàn thành vẫn chuyển lot đúng.","Medium","Functional","Pass","AC-X-04. Chấm từ lệnh có sẵn 10/12"
+"TC41","Damage / Near-expire","DAMAGE → DAMAGE phân loại location con không đổi lot","Hàng ở WH-DAMAGE.","1. Chuyển vào location con
+2. Kiểm tồn","Tổng tồn lot DAMAGE giữ nguyên (=), chỉ đổi location.","[2026-12-11] Pass: INTERNAL-889136 (DAMAGE-1124, Warehouse System) WH-DAMAGE → WH-DAMAGE, từ vị trí WH-DAMAGE sang DAMAGE-OF-EMP, lot A 01/12/2030. WH-DAMAGE L2 lot A = 1, khớp L1 (DAMAGE-OF-EMP 1). Tổng lot DAMAGE không đổi, chỉ đổi location.","Medium","Functional","Pass","AC-X-02. Chấm từ lệnh có sẵn 10/12"
+"TC42","Damage / Near-expire","PACK → NEAR-EXPIRE","Hàng ở WH-PACK cận date.","1. Tạo lệnh PACK → NEAR-EXPIRE
+2. Kiểm tồn","Phải chọn lot. PACK (−), NEAR-EXPIRE (+).","","Low","Functional","Not run","[Ad-hoc] Cần confirm BA: Q11"
+"TC43","Missing","MAIN → MISSING khi pick: trừ số lượng, lot undefined, đẩy Cycle Count","[Cần đặt đơn] SO, báo mất khi pick.","1. Tạo lệnh Missing khi pick
+2. Kiểm tồn MAIN, WH-MISSING, danh sách Cycle Count","Tồn số lượng MAIN (−). WH-MISSING ghi lot undefined. SKU vào ưu tiên Cycle Count.","","High","Functional","Not run","AC-MIS-01. Cần confirm: Q2, Q10"
+"TC44","Missing","QC → MISSING: WH-MISSING ghi lot undefined = số lượng từ QC","[Cần đặt đơn] SO thiếu vật lý tại QC.","1. QC không hoàn thành, chuyển Missing
+2. Kiểm tab Lot-Date WH-MISSING và tồn MAIN","WH-MISSING có lot undefined = số lượng thiếu. Tồn lot MAIN xử lý theo BA chốt.","","High","Functional","Not run","AC-MIS-02, comment Hạnh 06/10. Cần confirm: Q2"
+"TC45","Missing","Sau audit xác định lot mất: undefined tự chuyển sang lot thật","Có tồn undefined ở WH-MISSING (TC44).","1. Audit / Cycle Count SKU, xác định lot mất L1
+2. Kiểm tab Lot-Date WH-MISSING","Undefined (−), L1 (+) cùng số lượng, tự động.","","High","Functional","Not run","Comment Hạnh 06/10"
+"TC46","Missing","MISSING → MAIN tìm lại hàng: quét QR, Main tăng theo lot","Có tồn ở WH-MISSING.","1. Tìm thấy hàng, quét QR
+2. Chuyển MISSING → MAIN (AUDIT/Cycle Count)
+3. Kiểm tồn","Lệnh có lot theo QR. MISSING (−), MAIN (+) theo lot tìm được.","[2026-12-11] Need confirm: INTERNAL-889071 (F9LFTHUJAB.XPU961PG) MISSING → MAIN 22 cái lot A01 01/01/2028, Force = true. MAIN L2 = 22 lot A01 (+22 đúng). WH-MISSING đang 410 Thất lạc nhưng không có dòng lot nào (cả undefined) nên không kiểm được MISSING (−). Tồn Missing có từ trước khi bật lot-date → cần BA: tồn Missing cũ có được build lot undefined không (Q2).","High","Functional","Need confirm","AC-MIS-03, comment Hạnh. Sheet dòng 34 trống. Chấm từ lệnh có sẵn 09/12"
+"TC47","Missing","MISSING → LOST không tìm thấy: chọn lot đã mất","Có tồn ở WH-MISSING.","1. Tạo lệnh MISSING → LOST
+2. Chọn lot đã mất từ danh sách
+3. Hoàn thành","Cho phép chọn lot (không cần QR). MISSING (−), LOST (+) đúng lot.","[2026-12-11] Pass: Setup INTERNAL-889159 MAIN → MISSING 1 cái lot B (MAIN L2 275 → 274; dropdown lô ở MISSING hiện ""B · còn 1""). INTERNAL-889160 MISSING → LOST 1 cái: form cho chọn lot từ danh sách lot đang có ở MISSING (không cần QR). Sau hoàn thành: MISSING không còn lô nào khả dụng; WH-LOST L2 lot B = 1. Ghi chú: màn Tồn Lot-Date không liệt kê WH-MISSING (lúc lot B nằm ở MISSING, dropdown kho chỉ có 5 kho, tổng L2 hiện 285).","High","Functional","Pass","Comment Hạnh 06/10. Sheet dòng 35 trống. Claude tạo lệnh 11/12, SKU MEDX.AQQQ72AX"
+"TC48","Missing","LOST → LOST-FINAL kế thừa lot","Có tồn lot L1 ở WH-LOST.","1. Chốt đền bù Seller, tạo lệnh LOST → LOST-FINAL
+2. Kiểm lệnh","Lệnh có lot L1. LOST (−), LOST-FINAL (+).","[2026-12-11] Fail: INTERNAL-889161 LOST → LOST-FINAL 1 cái lot B (07/05/2027), Hoàn thành 13:21. Sau đó: WH-LOST L2 lot B vẫn = 1 (màn Tồn Lot-Date + dropdown lô ""còn 1""); WH-LOST-FINAL báo ""SKU này không còn lô nào khả dụng ở kho nguồn"". Lệnh không trừ lot ở LOST. Cùng dạng lỗi với TC39 (LIQUIDATE → DEMOLISHED) và TC71 (DEMOLISHED → VENDOR).","Medium","Functional","Fail","AC-X-04. Sheet dòng 38 trống. Issue #14"
+"TC49","Missing","Hoàn thành kiểm kê SKU có Missing: tồn vị trí = tồn lot","SKU đã qua TC43 hoặc TC44.","1. Hoàn thành phiên kiểm kê cho SKU
+2. So tổng tồn location và tổng tồn lot của SKU","Tổng tồn vị trí = tổng tồn lot cho SKU, không còn chênh lệch.","","High","Functional","Not run","AC-MIS-04"
+"TC50","Missing","Audit một phần location: location không audit không bị đẩy sang lot chưa xác định","SKU có tồn ở 3 location.","1. Tạo audit chỉ 2 location
+2. Hoàn thành audit
+3. Kiểm tồn lot của location thứ 3","Tồn ở location không audit giữ nguyên lot, không bị đẩy sang lô chưa xác định.","","Medium","Functional","Not run","Issue AUDIT-MAIN-915 (12/10). Cần confirm: Q8"
+"TC51","Customer Return","CUSTOMER → CUSTOMER-RETURN ghi nhận lot","Đơn thu hồi.","1. Return phân loại, scan
+2. Kiểm lệnh và tồn WH-CUSTOMER-RETURN","Lệnh có lot nhận. CUSTOMER-RETURN (+) theo lot.","","High","Functional","Not run","AC-RET-01"
+"TC52","Customer Return","CUSTOMER-RETURN → MAIN: Main tăng theo lot Return","Hàng ở TC51.","1. Return scan và PUT về MAIN
+2. Kiểm tồn","Lot = lot Return đã nhận. CUSTOMER-RETURN (−), MAIN (+).","","High","Functional","Not run","AC-RET-02"
+"TC53","RO / Wrong","Phiếu Pick RO load list lot ở MAIN-WRONG và validate lot","SKU có tồn lot L1, L2 ở MAIN-WRONG.","1. Mở phiếu Pick RO
+2. Xem list lot, chọn lot không có tồn","List chỉ hiện L1, L2 của MAIN-WRONG. Lot không có tồn bị chặn.","","High","Functional","Not run","Retest bug 04/12 + 08/12"
+"TC54","RO / Wrong","Pick RO hỗ trợ scan SKU","Phiếu Pick RO.","1. Scan QR / SKU trên màn Pick RO","Scan được, tự điền SKU và lot.","","Medium","Functional","Not run","Retest bug 08/12"
+"TC55","RO / Wrong","MAIN-WRONG → PACK → DELIVERY trả Seller ghi lot","RO đã pick ở TC53.","1. Hoàn thành pick, pack, bàn giao
+2. Mở các internal transfer","Lệnh MAIN-WRONG → PACK và PACK → DELIVERY kế thừa lot đã nhập ở PICK. Tồn lot QC/PACK/DELIVERY không bị cộng/trừ.","","High","Functional","Not run","AC-RO-01, rule anh Thi 07/12 (Teams)"
+"TC56","RO / Wrong","Tồn lot MAIN-WRONG đúng sau Pick RO (RO không qua QC)","Ghi tồn lot MAIN-WRONG trước.","1. Hoàn thành Pick RO lot L1 số lượng 1
+2. Kiểm tồn","Chỉ trừ tồn lot MAIN-WRONG: L1 (−1), không trừ lot khác, không đụng tồn lot QC/PACK/DELIVERY.","","High","Functional","Not run","Rule anh Thi 07/12 (Teams). Sheet dòng 47 issue #1"
+"TC57","RO / Wrong","INBOUND-WRONG → DELIVERY trả MEDX bằng scan QR","Hàng MEDX ở WH-INBOUND-WRONG có QR.","1. Tạo return order, scan QR
+2. Hoàn thành, kiểm lệnh","Lệnh có lot theo QR. INBOUND-WRONG (−).","","High","Functional","Not run","AC-RO-02. Cần confirm: Q4"
+"TC58","RO / Wrong","INBOUND-WRONG → DELIVERY nhập tay lot khi không có QR","Hàng không có QR.","1. Nhập tay lot + HSD
+2. Hoàn thành","Nhập tay được, lệnh ghi lot nhập tay, được validate theo Lot Master.","","Medium","Functional","Not run","AC-RO-02"
+"TC59","RO / Wrong","SP có 2 lot-date tạo được yêu cầu trả hàng Internal → WMS","SKU có 2 lot ở kho.","1. Tạo yêu cầu trả hàng từ Internal với SKU 2 lot","Tạo được, mỗi lot một dòng (hoặc theo BA chốt).","","Medium","Functional","Not run","Comment Dương 06/10. Cần confirm: Q9"
+"TC60","RO / Wrong","DELIVERY → VENDOR: kho nhận callback khi tài xế giao","RO đã bàn giao.","1. Tài xế giao xong
+2. Kiểm tồn WH-DELIVERY và lệnh","Hàng ra khỏi WH-DELIVERY, lệnh có lot.","","Medium","Functional","Not run","Retest bug 04/12. Sheet dòng 53"
+"TC61","Kế thừa / TO","Lot lưu trên internal transfer và kế thừa sang lệnh nhận","Chuỗi PUT → PICK → QC → PACK của 1 SKU.","1. Mở lần lượt các lệnh của chuỗi","Mỗi lệnh lưu lot. Lệnh sau có lot = lệnh trước.","11/12 HN, chặng xuất của SOHN1594916 (chưa có chặng PUT): PICK_LOT_SYNC-889166 MAIN → QC, QC-889167 QC → PACK, PACK-889169 PACK → DELIVERY (15:51:38) đều lot A 01/12/2030, 1. Sau pack: Location WH-PACK 0, WH-DELIVERY 1; lot WH-PACK 0, WH-DELIVERY 1; MAIN L1 = L2 = 273. Còn thiếu chặng PUT để chấm đủ TC.","High","Functional","Not run","AC-X-04. Chặng xuất đạt; cần thêm PUT"
+"TC62","Kế thừa / TO","Lệnh nguồn trống lot: lệnh nhận vẫn tạo","Lệnh nguồn không có lot (kho non-lot hoặc cùng WH).","1. Tạo lệnh kế tiếp từ lệnh trống lot
+2. Xem lot trên lệnh nhận","Lệnh nhận được tạo, lot trống/undefined theo BA chốt.","","Medium","Functional","Not run","AC-X-04. Cần confirm: Q7"
+"TC63","Kế thừa / TO","TO giữa kho: DELIVERY → TRANSFER → INBOUND kho đích","TO BD → HN (hoặc HN → BD).","1. Xuất TO ở kho nguồn
+2. Nhận ở kho đích, dán QR
+3. Kiểm lot ở kho đích","Lot ở kho đích = lot xuất ở kho nguồn.","","Medium","Functional","Not run","AC-X-04. Cần confirm: Q14"
+"TC64","Kế thừa / TO","COMPENSATION-EMP → CUSTOMER kế thừa lot","Hàng lot L1 ở COMPENSATION-EMP.","1. Nhân viên nhận hàng, tạo lệnh
+2. Kiểm lệnh","Lệnh có lot L1.","","Low","Functional","Not run","AC-X-04"
+"TC65","Kế thừa / TO","Bất biến cuối chuỗi: tồn vị trí = tồn lot cho mọi SKU test","Đã chạy xong các TC trên.","1. Với mỗi SKU test, so tổng tồn location và tổng tồn lot ở WH-MAIN","Bằng nhau. Chênh lệch nào cũng ghi SKU + TC gây ra.","","High","Regression","Not run","BR-2"
+"TC66","Inbound","Lot đã hết hạn có PUT vào WH-MAIN được không","Lot có HSD < hôm nay.","1. IB và PUT lot đã hết hạn","Hệ thống cảnh báo / chặn đưa lot hết hạn vào MAIN.","","Low","Functional","Not run","[Ad-hoc] Cần confirm BA: Q18"
+"TC67","Outbound","Đơn giữ hàng trước khi bật lot-date vẫn trừ đúng lot không xác định","[Cần đặt đơn] SO giữ hàng trước ngày build lot-date (vd SOHN1594626 giữ 25/11).","1. Đi tiếp PICK, QC, PACK đơn cũ
+2. Kiểm tồn lot của SKU","Đơn đi luồng cũ (không có PICK_LOT_SYNC). Trừ đúng ở lot không xác định, không có tồn âm.","","Medium","Regression","Not run","Teams 09–10/12 (đơn cũ)"
+"TC68","Kế thừa / TO","SKU chỉ có tồn lot không xác định: transfer ra không tự sinh lot","SKU chỉ có tồn ở lot không xác định tại MAIN (vd MEDX.LVTR84FW).","1. Tạo transfer bớt khỏi MAIN
+2. Kiểm tab lot-date","Trừ đúng ở lot không xác định. MAIN không tự cân bằng sang lot-date nào.","","High","Regression","Not run","Retest bug 08/12 (anh Quang), fixed 09/12"
+"TC69","Kế thừa / TO","Màn chi tiết tồn lot-date SKU hiển thị đủ và có công thức","SKU có tồn nhiều lot, có hàng chờ chốt QC.","1. Mở internal.v2-stg tab SKU_LOT_DATE_WH
+2. Xem từng ô số liệu","Không mất chữ. Có lot không xác định, chờ chốt QC. Có công thức từng ô. Số khớp với tồn thực tế.","[2026-12-11] Need confirm: Màn Tồn Lot-Date (erp-stg + internal.v2-stg) hiển thị đủ L1, chờ chốt lô, L2, lệch L1−L2, công thức từng ô, lot Inactive khi bật ""Hiện lot tồn 0"". Nhưng nút chọn kho ghi ""5 kho · 0 lệch"" trong khi LIQUIDATE lệch +2 và DEMOLISHED lệch −1 (MEDX.AQQQ72AX), vì chỉ đối chiếu WH-MAIN. Cần BA: có đối chiếu kho ngoài MAIN không. Thêm 11/12: màn không liệt kê WH-MISSING dù MISSING có lot (thấy qua dropdown lô khi tạo lệnh), nhưng có liệt kê WH-LOST.","Medium","UI","Need confirm","Teams 04/12, 07/12"
+"TC70","Outbound","SO nhiều SKU sau khi bật lot-date có PICK_LOT_SYNC","[Cần đặt đơn] SO mới 2 SKU.","1. Pick, QC xong
+2. Mở lệnh PICK_LOT_SYNC","Có lệnh PICK_LOT_SYNC cho đơn, lot đúng theo QC scan cho từng SKU.","","Medium","Functional","Not run","AC-OUT-02, Teams 10/12"
+"TC71","Damage / Near-expire","DEMOLISHED → VENDOR (xuất huỷ/trả): tồn lot DEMOLISHED giảm","Hàng lot L1 ở WH-DEMOLISHED.","1. Tạo lệnh DEMOLISHED → VENDOR/PARNER
+2. Hoàn thành
+3. Kiểm tab Lot-Date WH-DEMOLISHED","Lệnh có lot L1. Tồn lot DEMOLISHED (−) đúng số lượng, khớp L1.","[2026-12-11] Fail: INTERNAL-889154 (MEDX.AQQQ72AX) DEMOLISHED → VENDOR 1 cái lot B 07/05/2027, Hoàn thành (Force = true). Kỳ vọng lot B DEMOLISHED = 2 (889153) − 1 = 1; thực tế L2 lot B = 2. L1 DEMOLISHED = 3, L2 = 2.","High","Functional","Fail","[Ad-hoc] Phát hiện khi retest TC39. Issue #12"
