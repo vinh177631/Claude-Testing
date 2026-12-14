@@ -2,7 +2,7 @@
 
 Dùng cùng file [huong-dan-luong-full-don-VN-stg.md](huong-dan-luong-full-don-VN-stg.md).
 
-- Cột Mật khẩu do user tự điền, để user tự tra khi đăng nhập. Thư mục này nằm trong OneDrive: không chia sẻ file này.
+- Bản trên GitHub đã xoá mật khẩu. Cột Mật khẩu do user tự điền ở bản trên máy, để user tự tra khi đăng nhập. Thư mục này nằm trong OneDrive: không chia sẻ file này.
 - Claude không gõ mật khẩu/OTP, không đọc, không nhắc lại mật khẩu trong file này. Khi bị đăng xuất, Claude dừng lại và báo cần đăng nhập ở đâu, bằng tài khoản nào (theo bảng dưới). User tự đăng nhập rồi nhắn "tiếp".
 - Chỉ dùng trên **stg**. Không dùng trên production.
 
@@ -11,15 +11,15 @@ Dùng cùng file [huong-dan-luong-full-don-VN-stg.md](huong-dan-luong-full-don-V
 | Hệ thống | Địa chỉ | Tài khoản | Mật khẩu |
 |---|---|---|---|
 | ERP (menu Kho) + Internal v2 | Đăng nhập qua SSO `https://sso.stg.buymed.tech` | Tài khoản Buymed của user (tự đăng nhập) |  |
-| Product QR Generator | `https://buymed-solutions.vercel.app/` | `truc.tran@buymed.com` | truc.tran:Buymed@123 |
+| Product QR Generator | `https://buymed-solutions.vercel.app/` | `truc.tran@buymed.com` | (hỏi trưởng nhóm QC) |
 
 ## App trên điện thoại test chung
 
 | App | Package | Tài khoản | Mật khẩu | Kho / khu vực |
 |---|---|---|---|---|
 | App kho stg | `com.buymed.warehouse.stg` | `vinh.nguyenthe@buymed.com` |  | Kho Bắc Ninh → phòng ban Kho Hà Nội |
-| [STG] Buymed Vietnam (khách test) | `com.buymed.app.stg` | `0798009069` | Nguyenhang1003 | Dùng chung cho cả Hà Nội và Bình Dương (đổi khu vực/địa chỉ trong app) |
-| [STG] Buymed Go (tài xế) | `com.buymed.go.stg` | `lam.delivery.malo` | Lam123456 | HUB Bắc Ninh |
+| [STG] Buymed Vietnam (khách test) | `com.buymed.app.stg` | `0798009069` | (hỏi trưởng nhóm QC) | Dùng chung cho cả Hà Nội và Bình Dương (đổi khu vực/địa chỉ trong app) |
+| [STG] Buymed Go (tài xế) | `com.buymed.go.stg` | `lam.delivery.malo` | (hỏi trưởng nhóm QC) | HUB Bắc Ninh |
 
 ## Lưu ý
 

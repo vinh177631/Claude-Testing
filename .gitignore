@@ -1,0 +1,8 @@
+# Không đưa lên GitHub
+*.rar
+*.zip
+.env
+*.env
+buymed.th/
+buymed.kh/
+sync.log
